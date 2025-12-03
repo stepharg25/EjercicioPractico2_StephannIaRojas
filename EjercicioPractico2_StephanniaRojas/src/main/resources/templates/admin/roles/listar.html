@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-person-badge"></i> Gestión de Roles</h2>
+            <a th:href="@{/admin/roles/nuevo}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nuevo Rol
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="rol : ${roles}">
+                                <td th:text="${rol.id}"></td>
+                                <td th:text="${rol.nombre}"></td>
+                                <td th:text="${rol.descripcion}"></td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a th:href="@{/admin/roles/detalle/{id}(id=${rol.id})}" class="btn btn-sm btn-info">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a th:href="@{/admin/roles/editar/{id}(id=${rol.id})}" class="btn btn-sm btn-warning">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{/admin/roles/eliminar/{id}(id=${rol.id})}" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar rol?');">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${roles.empty}">
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <i class="bi bi-person-badge display-4"></i><br>
+                                    No hay roles registrados
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

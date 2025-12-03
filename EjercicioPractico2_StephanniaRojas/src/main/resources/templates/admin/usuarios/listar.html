@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-people"></i> Gestión de Usuarios</h2>
+            <a th:href="@{/admin/usuarios/nuevo}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nuevo Usuario
+            </a>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre Completo</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                                <th>Estado</th>
+                                <th>Fecha Creación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="usuario : ${usuarios}">
+                                <td th:text="${usuario.id}"></td>
+                                <td th:text="${usuario.nombre + ' ' + usuario.apellido}"></td>
+                                <td th:text="${usuario.email}"></td>
+                                <td>
+                                    <span class="badge" 
+                                          th:classappend="${usuario.rol.nombre == 'ADMIN'} ? 'bg-danger' : 
+                                                          ${usuario.rol.nombre == 'PROFESOR'} ? 'bg-warning' : 'bg-success'"
+                                          th:text="${usuario.rol.nombre}">
+                                    </span>
+                                </td>
+                                <td>
+                                    <span th:if="${usuario.activo}" class="badge bg-success">Activo</span>
+                                    <span th:unless="${usuario.activo}" class="badge bg-secondary">Inactivo</span>
+                                </td>
+                                <td th:text="${#dates.format(usuario.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a th:href="@{/admin/usuarios/detalle/{id}(id=${usuario.id})}" 
+                                           class="btn btn-sm btn-info" title="Ver">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a th:href="@{/admin/usuarios/editar/{id}(id=${usuario.id})}" 
+                                           class="btn btn-sm btn-warning" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-danger" 
+                                                title="Eliminar"
+                                                onclick="confirmarEliminacion(${usuario.id}, '${usuario.nombre}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${usuarios.empty}">
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <i class="bi bi-people display-4"></i><br>
+                                    No hay usuarios registrados
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Estadísticas -->
+                <div class="row mt-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">
+                                    <i class="bi bi-people-fill"></i> Total
+                                </h5>
+                                <p class="card-text display-6" th:text="${usuarios.size()}">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">
+                                    <i class="bi bi-check-circle"></i> Activos
+                                </h5>
+                                <p class="card-text display-6" th:text="${#lists.size(usuarios.?[activo == true])}">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">
+                                    <i class="bi bi-person-badge"></i> Profesores
+                                </h5>
+                                <p class="card-text display-6" th:text="${#lists.size(usuarios.?[rol.nombre == 'PROFESOR'])}">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">
+                                    <i class="bi bi-mortarboard"></i> Estudiantes
+                                </h5>
+                                <p class="card-text display-6" th:text="${#lists.size(usuarios.?[rol.nombre == 'ESTUDIANTE'])}">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div th:fragment="scripts">
+        <script>
+            function confirmarEliminacion(id, nombre) {
+                if (confirm('¿Está seguro de eliminar al usuario "' + nombre + '"?')) {
+                    window.location.href = '/admin/usuarios/eliminar/' + id;
+                }
+            }
+        </script>
+    </div>
+</body>
+</html>

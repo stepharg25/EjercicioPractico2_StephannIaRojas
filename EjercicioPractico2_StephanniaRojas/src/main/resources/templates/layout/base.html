@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' - Plataforma Académica'">Plataforma Académica</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        .sidebar {
+            min-height: calc(100vh - 56px);
+            background-color: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+        }
+        .sidebar .nav-link {
+            color: #333;
+            padding: 10px 15px;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: #e9ecef;
+            color: #0d6efd;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            padding: 15px 0;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header/Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="bi bi-mortarboard"></i> Plataforma Académica
+            </a>
+            
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i>
+                            <span th:text="${session.userEmail} ?: 'Usuario'"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="bi bi-person"></i> Mi Perfil
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form th:action="@{/logout}" method="post">
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar d-none d-md-block">
+                <nav class="nav flex-column pt-3">
+                    <div class="px-3 mb-3">
+                        <span class="text-muted small">MENÚ PRINCIPAL</span>
+                    </div>
+                    
+                    <a class="nav-link" href="/dashboard">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    
+                    <div th:if="${session.userRole == 'ADMIN'}">
+                        <div class="px-3 mt-3 mb-2">
+                            <span class="text-muted small">ADMINISTRACIÓN</span>
+                        </div>
+                        
+                        <a class="nav-link" href="/admin/usuarios">
+                            <i class="bi bi-people"></i> Gestión de Usuarios
+                        </a>
+                        
+                        <a class="nav-link" href="/admin/roles">
+                            <i class="bi bi-person-badge"></i> Gestión de Roles
+                        </a>
+                    </div>
+                    
+                    <div sec:authorize="hasAnyRole('ADMIN', 'PROFESOR')">
+                        <div class="px-3 mt-3 mb-2">
+                            <span class="text-muted small">REPORTES</span>
+                        </div>
+                        
+                        <a class="nav-link" href="/profesor/reportes">
+                            <i class="bi bi-graph-up"></i> Reportes
+                        </a>
+                        
+                        <a class="nav-link" href="/consultas">
+                            <i class="bi bi-search"></i> Consultas Avanzadas
+                        </a>
+                    </div>
+                    
+                    <div class="px-3 mt-3 mb-2">
+                        <span class="text-muted small">PERFIL</span>
+                    </div>
+                    
+                    <a class="nav-link" href="/perfil">
+                        <i class="bi bi-person"></i> Mi Perfil
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 ms-sm-auto px-0">
+                <div class="main-content">
+                    <!-- Breadcrumb -->
+                    <nav aria-label="breadcrumb" class="mb-4">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/dashboard">Inicio</a></li>
+                            <li class="breadcrumb-item active" th:text="${titulo}">Título</li>
+                        </ol>
+                    </nav>
+                    
+                    <!-- Mensajes Flash -->
+                    <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+                        <span th:text="${success}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+                        <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <!-- Contenido específico de cada página -->
+                    <div th:insert="${content} ?: ~{}"></div>
+                    <div th:replace="${~{::content}} ?: ~{}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-6">
+                    <span class="text-muted">
+                        &copy; 2024 Plataforma Académica - Ejercicio Práctico 2
+                    </span>
+                </div>
+                <div class="col-md-6 text-end">
+                    <span class="text-muted">
+                        Usuario: <span th:text="${session.userEmail} ?: 'Usuario'"></span>
+                        Rol: <span th:text="${session.userRole} ?: 'Sin rol'"></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Scripts adicionales -->
+    <div th:insert="${scripts} ?: ~{}"></div>
+</body>
+</html>

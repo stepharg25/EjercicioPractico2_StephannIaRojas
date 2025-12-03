@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Generador BCrypt</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .hash-result {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>🔐 Generador de Hash BCrypt</h1>
+        <p class="lead">Para las contraseñas de la base de datos</p>
+        
+        <form method="get" class="mb-4">
+            <div class="row">
+                <div class="col-md-8">
+                    <label for="password" class="form-label">Contraseña a encriptar:</label>
+                    <input type="text" class="form-control" id="password" name="password" value="12345">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Generar Hash</button>
+                </div>
+            </div>
+        </form>
+        
+        <div th:if="${bcryptHash}" class="mt-4">
+            <div class="alert alert-success">
+                <h4>✅ Hash BCrypt generado</h4>
+                <p><strong>Contraseña:</strong> <code th:text="${password}"></code></p>
+                <p><strong>Longitud del hash:</strong> <span th:text="${hashLength}"></span> caracteres</p>
+                <p><strong>Verificación:</strong> 
+                    <span th:if="${matches}" class="text-success">✅ La contraseña coincide con el hash</span>
+                    <span th:unless="${matches}" class="text-danger">❌ No coincide</span>
+                </p>
+            </div>
+            
+            <h5>Hash BCrypt:</h5>
+            <div class="hash-result mb-3">
+                <span th:text="${bcryptHash}"></span>
+            </div>
+            
+            <h5>Comandos SQL para actualizar:</h5>
+            <div class="hash-result">
+                <code>
+UPDATE usuario SET password = '<span th:text="${bcryptHash}"></span>' WHERE email = 'c.ramirez@correo.com';<br>
+UPDATE usuario SET password = '<span th:text="${bcryptHash}"></span>' WHERE email = 'ana.soto@correo.com';<br>
+UPDATE usuario SET password = '<span th:text="${bcryptHash}"></span>' WHERE email = 'l.fernandez@correo.com';
+                </code>
+            </div>
+            
+            <button onclick="copyAllSQL()" class="btn btn-secondary mt-3">📋 Copiar todos los comandos SQL</button>
+        </div>
+        
+        <hr class="my-5">
+        
+        <div class="alert alert-info">
+            <h5>📋 Pasos a seguir:</h5>
+            <ol>
+                <li>Genera el hash con la contraseña "12345"</li>
+                <li>Copia los comandos SQL generados</li>
+                <li>Ejecútalos en tu base de datos MySQL (phpMyAdmin, Workbench, etc.)</li>
+                <li>Intenta iniciar sesión con:
+                    <ul>
+                        <li>Email: <code>c.ramirez@correo.com</code></li>
+                        <li>Contraseña: <code>12345</code></li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+        
+        <a href="/" class="btn btn-outline-primary">Volver al inicio</a>
+    </div>
+    
+    <script>
+        function copyAllSQL() {
+            const sqlText = `UPDATE usuario SET password = '${document.querySelector('.hash-result span').innerText}' WHERE email = 'c.ramirez@correo.com';\n` +
+                          `UPDATE usuario SET password = '${document.querySelector('.hash-result span').innerText}' WHERE email = 'ana.soto@correo.com';\n` +
+                          `UPDATE usuario SET password = '${document.querySelector('.hash-result span').innerText}' WHERE email = 'l.fernandez@correo.com';`;
+            
+            navigator.clipboard.writeText(sqlText).then(() => {
+                alert('Comandos SQL copiados al portapapeles');
+            });
+        }
+    </script>
+</body>
+</html>

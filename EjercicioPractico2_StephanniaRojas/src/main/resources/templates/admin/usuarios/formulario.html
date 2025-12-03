@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi" th:classappend="${modo == 'crear'} ? 'bi-person-plus' : 'bi-person-check'"></i>
+                <span th:text="${titulo}"></span>
+            </h2>
+            <a th:href="@{/admin/usuarios}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <form th:action="${modo == 'crear'} ? @{/admin/usuarios/guardar} : @{/admin/usuarios/actualizar/{id}(id=${usuario.id})}" 
+                      method="post" th:object="${usuario}">
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nombre" class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="nombre" 
+                                   th:field="*{nombre}" required>
+                            <div class="invalid-feedback">
+                                Por favor ingrese el nombre.
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="apellido" class="form-label">Apellido *</label>
+                            <input type="text" class="form-control" id="apellido" 
+                                   th:field="*{apellido}" required>
+                            <div class="invalid-feedback">
+                                Por favor ingrese el apellido.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" 
+                                   th:field="*{email}" required>
+                            <div class="invalid-feedback">
+                                Por favor ingrese un email válido.
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">
+                                Contraseña <span th:if="${modo == 'editar'}" class="text-muted">(dejar en blanco para no cambiar)</span>
+                            </label>
+                            <input type="password" class="form-control" id="password" 
+                                   th:field="*{password}"
+                                   th:required="${modo == 'crear'}">
+                            <div class="form-text" th:if="${modo == 'crear'}">
+                                La contraseña será encriptada automáticamente.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="rol" class="form-label">Rol *</label>
+                            <select class="form-select" id="rol" th:field="*{rol.id}" required>
+                                <option value="">Seleccionar rol...</option>
+                                <option th:each="rol : ${roles}" 
+                                        th:value="${rol.id}"
+                                        th:text="${rol.nombre + ' - ' + rol.descripcion}">
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Estado</label>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" 
+                                       id="activo" th:field="*{activo}">
+                                <label class="form-check-label" for="activo">
+                                    Usuario activo
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a th:href="@{/admin/usuarios}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i>
+                            <span th:text="${modo == 'crear'} ? 'Crear Usuario' : 'Actualizar Usuario'"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div th:fragment="scripts">
+        <script>
+            // Validación básica del formulario
+            (function() {
+                'use strict';
+                
+                var forms = document.querySelectorAll('.needs-validation');
+                
+                Array.prototype.slice.call(forms)
+                    .forEach(function(form) {
+                        form.addEventListener('submit', function(event) {
+                            if (!form.checkValidity()) {
+                                event.preventDefault();
+                                event.stopPropagation();
+                            }
+                            
+                            form.classList.add('was-validated');
+                        }, false);
+                    });
+            })();
+        </script>
+    </div>
+</body>
+</html>

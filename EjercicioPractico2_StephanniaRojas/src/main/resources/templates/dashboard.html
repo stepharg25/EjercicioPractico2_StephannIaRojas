@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <div th:fragment="content">
+    <!-- Selector de rol rápido -->
+    <div class="alert alert-info d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0">🔧 MODO DESARROLLO - Autenticación simulada</h5>
+            <small>Rol actual: <strong><span th:text="${session.userRole}">ADMIN</span></strong></small>
+        </div>
+        <div class="btn-group">
+            <a th:href="@{/cambiar-rol(rol='ADMIN')}" 
+               class="btn btn-sm" 
+               th:classappend="${session.userRole == 'ADMIN'} ? 'btn-danger' : 'btn-outline-danger'">
+                ADMIN
+            </a>
+            <a th:href="@{/cambiar-rol(rol='PROFESOR')}" 
+               class="btn btn-sm" 
+               th:classappend="${session.userRole == 'PROFESOR'} ? 'btn-warning' : 'btn-outline-warning'">
+                PROFESOR
+            </a>
+            <a th:href="@{/cambiar-rol(rol='ESTUDIANTE')}" 
+               class="btn btn-sm" 
+               th:classappend="${session.userRole == 'ESTUDIANTE'} ? 'btn-success' : 'btn-outline-success'">
+                ESTUDIANTE
+            </a>
+        </div>
+    </div>
+    <div th:fragment="content">
+        <h2 class="mb-4">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </h2>
+        
+        <div class="alert alert-info">
+            <h5><i class="bi bi-info-circle"></i> Bienvenido, 
+                <span sec:authentication="name"></span>
+            </h5>
+            <p class="mb-0">
+                Rol: <strong><span sec:authentication="principal.authorities"></span></strong>
+            </p>
+        </div>
+        
+        <div class="row mt-4">
+            <!-- Tarjetas de estadísticas -->
+            <div class="col-md-3" sec:authorize="hasRole('ADMIN')">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Usuarios Totales</h6>
+                                <h2 class="mb-0">0</h2>
+                            </div>
+                            <i class="bi bi-people display-4 opacity-50"></i>
+                        </div>
+                        <a th:href="@{/admin/usuarios}" class="text-white stretched-link"></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3" sec:authorize="hasRole('ADMIN')">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Roles del Sistema</h6>
+                                <h2 class="mb-0">3</h2>
+                            </div>
+                            <i class="bi bi-person-badge display-4 opacity-50"></i>
+                        </div>
+                        <a th:href="@{/admin/roles}" class="text-white stretched-link"></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN', 'PROFESOR')">
+                <div class="card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Reportes</h6>
+                                <h2 class="mb-0">5</h2>
+                            </div>
+                            <i class="bi bi-graph-up display-4 opacity-50"></i>
+                        </div>
+                        <a th:href="@{/profesor/reportes}" class="text-white stretched-link"></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Consultas</h6>
+                                <h2 class="mb-0">3</h2>
+                            </div>
+                            <i class="bi bi-search display-4 opacity-50"></i>
+                        </div>
+                        <a th:href="@{/consultas}" class="text-white stretched-link"></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Acciones rápidas -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <h4 class="mb-3">Acciones Rápidas</h4>
+                <div class="row g-3">
+                    <div class="col-md-4" sec:authorize="hasRole('ADMIN')">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <i class="bi bi-person-plus display-4 text-primary"></i>
+                                <h5 class="card-title mt-3">Crear Usuario</h5>
+                                <p class="card-text">Agregar nuevo usuario al sistema</p>
+                                <a th:href="@{/admin/usuarios/nuevo}" class="btn btn-primary">
+                                    Ir <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4" sec:authorize="hasAnyRole('ADMIN', 'PROFESOR')">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <i class="bi bi-graph-up display-4 text-success"></i>
+                                <h5 class="card-title mt-3">Ver Reportes</h5>
+                                <p class="card-text">Consultar reportes del sistema</p>
+                                <a th:href="@{/profesor/reportes}" class="btn btn-success">
+                                    Ir <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <i class="bi bi-person display-4 text-warning"></i>
+                                <h5 class="card-title mt-3">Mi Perfil</h5>
+                                <p class="card-text">Ver y editar mi información</p>
+                                <a th:href="@{/perfil}" class="btn btn-warning">
+                                    Ir <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Información del sistema -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-info-circle"></i> Información del Sistema
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Esta es una plataforma académica desarrollada con:</p>
+                        <ul>
+                            <li>Spring Boot 3.2.4</li>
+                            <li>Spring Security</li>
+                            <li>Spring Data JPA</li>
+                            <li>MySQL Database</li>
+                            <li>Thymeleaf Templates</li>
+                            <li>Bootstrap 5</li>
+                        </ul>
+                        <p class="mb-0">
+                            <strong>Usuarios de prueba:</strong>
+                            <br>Admin: admin@correo.com / 12345
+                            <br>Profesor: profesor@correo.com / 12345
+                            <br>Estudiante: estudiante@correo.com / 12345
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

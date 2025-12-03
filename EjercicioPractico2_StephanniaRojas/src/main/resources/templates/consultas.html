@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultas Avanzadas</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <h2>Consultas Avanzadas</h2>
+
+        <section class="mt-4">
+            <h5>Usuarios con rol PROFESOR</h5>
+            <ul>
+                <li th:each="u : ${profesores}" th:text="${u.nombre + ' ' + u.apellido + ' (' + u.email + ')'}"></li>
+            </ul>
+        </section>
+
+        <section class="mt-4">
+            <h5>Usuarios creados en el último mes</h5>
+            <ul>
+                <li th:each="u : ${porFecha}" th:text="${u.nombre + ' ' + u.apellido + ' - ' + #dates.format(u.fechaCreacion,'dd/MM/yyyy')}"></li>
+            </ul>
+        </section>
+
+        <section class="mt-4">
+            <h5>Búsqueda por coincidencia (nombre o email)</h5>
+            <form method="get" action="/consultas" class="mb-3">
+                <div class="input-group">
+                    <input type="text" name="q" class="form-control" placeholder="Buscar...">
+                    <button class="btn btn-primary">Buscar</button>
+                </div>
+            </form>
+
+            <ul>
+                <li th:each="u : ${porCoincidencia}" th:text="${u.nombre + ' ' + u.apellido + ' (' + u.email + ')'}"></li>
+            </ul>
+        </section>
+
+        <section class="mt-4">
+            <h5>Conteo Activos / Inactivos</h5>
+            <p>Activos: <strong th:text="${activos}"></strong></p>
+            <p>Inactivos: <strong th:text="${inactivos}"></strong></p>
+        </section>
+
+        <section class="mt-4">
+            <h5>Usuarios ordenados por fecha de creación (desc)</h5>
+            <ol>
+                <li th:each="u : ${ordenados}" th:text="${u.nombre + ' ' + u.apellido + ' - ' + #dates.format(u.fechaCreacion,'dd/MM/yyyy HH:mm')}"></li>
+            </ol>
+        </section>
+    </div>
+</body>
+</html>
